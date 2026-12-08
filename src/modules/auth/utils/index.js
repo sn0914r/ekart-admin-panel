@@ -1,1 +1,0 @@
-export { decodeToken } from "./decodeToken";

@@ -82,15 +82,16 @@ src/
 ├── constants/
 │
 ├── lib/
-│   ├── apiClient.js
+│   ├── http/
 │   └── queryClient.js
 │
 ├── modules/
 │   ├── analytics/
 │   ├── auth/
-│   ├── dashbaord/
+│   ├── dashboard/
 │   ├── orders/
-│   └── products/
+│   ├── products/
+│   └── users/
 │
 ├── shared/
 │   ├── components/

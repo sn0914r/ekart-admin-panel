@@ -1,13 +1,42 @@
-import UsersHeader from "../components/UsersHeader/UsersHeader";
-import UsersTable from "../components/UsersTable/UsersTable";
-import UserDetailsModal from "../components/UserDetailsModal/UserDetailsModal";
-import EditRoleModal from "../components/EditRoleModal/EditRoleModal";
-import Pagination from "@shared/components/Pagination/Pagination";
-import ConfirmModal from "@shared/components/ConfirmModal/ConfirmModal";
-import Loader from "@shared/components/Loader/Loader";
-import ErrorState from "@shared/components/ErrorState";
-import { useUsersPageFlow } from "../hooks/ui/useUsersPageFlow";
-import * as S from "./UsersPage.styles";
+import styled from "@emotion/styled";
+import {
+  UsersHeader,
+  UsersTable,
+  UserDetailsModal,
+  EditRoleModal,
+} from "../components";
+import {
+  Pagination,
+  ConfirmModal,
+  Loader,
+  ErrorState,
+} from "@shared/components";
+import { useUsersPageFlow } from "../hooks";
+
+const S = {
+  PageLayout: styled.div`
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  `,
+  MainContentWrapper: styled.div`
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  `,
+};
+
+const LIMIT_OPTIONS = [10, 20, 30, 50];
 
 const UsersPage = () => {
   const {
@@ -16,6 +45,7 @@ const UsersPage = () => {
     isLoading,
     isError,
     error,
+    refetch,
     isUpdating,
     searchTerm,
     setSearchTerm,
@@ -28,7 +58,8 @@ const UsersPage = () => {
     limit,
     setLimit,
     activeDetailUserId,
-    setActiveDetailUserId,
+    handleViewUser,
+    handleCloseDetailModal,
     roleEditUser,
     handleOpenEditRole,
     handleCloseEditRole,
@@ -56,13 +87,17 @@ const UsersPage = () => {
         ) : isError ? (
           <ErrorState
             title="Failed to load users"
-            message={error?.message || "An unexpected error occurred while fetching users."}
+            message={
+              error?.message ||
+              "An unexpected error occurred while fetching users."
+            }
+            onRetry={refetch}
           />
         ) : (
           <>
             <UsersTable
               users={users}
-              onView={(u) => setActiveDetailUserId(u._id || u.id)}
+              onView={handleViewUser}
               onEditRole={handleOpenEditRole}
               onToggleStatus={handleOpenStatusConfirm}
               sorts={sorts}
@@ -77,7 +112,7 @@ const UsersPage = () => {
                 onPageChange={setPage}
                 limit={limit}
                 onLimitChange={setLimit}
-                limitOptions={[10, 20, 30, 50]}
+                limitOptions={LIMIT_OPTIONS}
               />
             )}
           </>
@@ -88,7 +123,7 @@ const UsersPage = () => {
       {activeDetailUserId && (
         <UserDetailsModal
           isOpen={Boolean(activeDetailUserId)}
-          onClose={() => setActiveDetailUserId(null)}
+          onClose={handleCloseDetailModal}
           userId={activeDetailUserId}
           onEditRole={handleOpenEditRole}
           onToggleStatus={handleOpenStatusConfirm}
@@ -112,7 +147,11 @@ const UsersPage = () => {
         isOpen={confirmModalState.isOpen}
         onClose={handleCloseStatusConfirm}
         onConfirm={handleConfirmStatusToggle}
-        title={isSuspendingAction ? "Suspend User Account" : "Reactivate User Account"}
+        title={
+          isSuspendingAction
+            ? "Suspend User Account"
+            : "Reactivate User Account"
+        }
         message={
           isSuspendingAction
             ? `Are you sure you want to suspend access for ${confirmModalState.user?.name || "this user"}?`
@@ -123,7 +162,9 @@ const UsersPage = () => {
             ? "The user will immediately be logged out and cannot sign in until reactivated."
             : "The user will regain standard access to their account and purchases."
         }
-        confirmText={isSuspendingAction ? "Yes, Suspend Account" : "Yes, Reactivate"}
+        confirmText={
+          isSuspendingAction ? "Yes, Suspend Account" : "Yes, Reactivate"
+        }
         cancelText="Cancel"
         isDestructive={isSuspendingAction}
         isLoading={isUpdating}
